@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>CodeAvadeo - NextGen Service Agency</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* RESET & BASE */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family: 'Roboto', sans-serif;
+    background:#070712;
+    color:#e9eef2;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    line-height:1.45;
+  }
+  a{color:inherit;text-decoration:none}
+
+  /* NAV */
+  .nav{
+    position:fixed;top:12px;left:50%;transform:translateX(-50%);
+    z-index:50;display:flex;gap:12px;background:rgba(255,255,255,0.03);
+    padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.06);
+    backdrop-filter: blur(6px);box-shadow: 0 6px 30px rgba(0,0,0,0.6);
+  }
+  .nav a{padding:8px 12px;border-radius:8px;color:#cfeee8;font-weight:600}
+  .nav a:hover{background:linear-gradient(90deg,#00ffea22,#ff00ff11);color:#00ffea}
+
+  /* PAGE LAYOUT */
+  .container{max-width:1100px;margin:0 auto;padding:110px 20px 80px}
+  section{margin-bottom:80px}
+
+  /* HERO */
+  .hero{
+    min-height:60vh;border-radius:18px;padding:36px;background:
+    linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.04); position:relative; overflow:hidden;
+  }
+  .hero .title{
+    display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px;
+  }
+  .brand{
+    font-size:28px;font-weight:800;background:linear-gradient(90deg,#00ffea,#ff00ff);
+    -webkit-background-clip:text;color:transparent;
+  }
+  .hero p.lead{color:#bfcbd0;max-width:920px}
+
+  /* TEAM GRID */
+  .team{display:flex;flex-wrap:wrap;gap:18px;margin-top:20px}
+  .team-member{
+    width:220px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:14px;padding:16px;text-align:center;border:1px solid rgba(255,255,255,0.04);
+    cursor:pointer;transition:transform .35s, box-shadow .35s;position:relative;overflow:hidden;
+  }
+  .team-member:hover{transform:translateY(-6px);box-shadow:0 14px 40px rgba(0,0,0,0.6)}
+  .avatar{width:88px;height:88px;border-radius:50%;margin:0 auto 10px;display:block;object-fit:cover;border:3px solid rgba(0,0,0,0.35)}
+  .member-name{color:#00ffea;font-weight:700;margin-bottom:4px}
+  .member-role{color:#c7d6da;font-size:0.9rem;margin-bottom:8px}
+
+  /* EXPAND CONTENT (team bios & service details) */
+  .expand-content{
+    max-height:0;opacity:0;padding:0 0;overflow:hidden;transition:all .45s cubic-bezier(.2,.9,.2,1);
+    color:#dfeffb;text-align:left;font-size:0.95rem;background:linear-gradient(180deg, rgba(0,0,0,0.03), transparent);
+    margin-top:8px;border-radius:8px;
+  }
+  .team-member.active .expand-content,
+  .service-card.active .expand-content{max-height:420px;opacity:1;padding:12px 8px;margin-top:12px}
+
+  .expand-content p{margin-bottom:10px;color:#d0e9f0}
+  .close-btn{display:inline-block;padding:8px 12px;border-radius:8px;border:none;cursor:pointer;
+    font-weight:700;background:#00ffea;color:#001;transition:all .25s;margin-top:6px}
+  .close-btn:hover{background:#ff00ff;color:#fff}
+
+  /* SERVICES */
+  .services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:14px}
+  .service-card{
+    padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);background:rgba(255,255,255,0.01);
+    transition:transform .35s,box-shadow .35s;cursor:pointer;overflow:hidden;position:relative;
+  }
+  .service-card h3{color:#00ffea;margin-bottom:6px}
+  .service-card p{color:#c9d8dc;font-size:0.95rem}
+
+  /* PORTFOLIO (3-level) */
+  .portfolio-main-card{
+    margin:20px auto;padding:28px;border-radius:14px;text-align:center;max-width:720px;
+    cursor:pointer;border:1px solid rgba(255,255,255,0.04);background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    transition:transform .3s, box-shadow .3s;
+  }
+  .portfolio-main-card:hover{transform:translateY(-6px);box-shadow:0 30px 60px rgba(0,0,0,0.6)}
+  .portfolio-expanded-members{display:none;margin-top:18px;gap:14px;align-items:stretch}
+  .members-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:12px}
+  .member-card{
+    padding:14px;border-radius:12px;text-align:center;background:rgba(255,255,255,0.01);
+    border:1px solid rgba(255,255,255,0.03);cursor:pointer;transition:transform .25s,box-shadow .25s;
+  }
+  .member-card:hover{transform:translateY(-6px);box-shadow:0 20px 40px rgba(0,0,0,0.6)}
+  .member-card .avatar-sm{width:72px;height:72px;border-radius:12px;object-fit:cover;margin:0 auto 8px}
+  .member-card h4{color:#00ffea;margin-bottom:4px}
+  .member-card p{color:#cbdbe0;font-size:0.92rem}
+
+  /* member portfolio view */
+  .member-portfolio-view{display:none;margin-top:18px}
+  .member-portfolio-view.active{display:block}
+  .project-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
+  .project-grid img{width:100%;border-radius:10px;display:block;transition:transform .25s}
+  .project-grid img:hover{transform:scale(1.04)}
+
+  /* back btns */
+  .small-back{margin-top:12px;display:inline-block;padding:8px 12px;border-radius:8px;border:none;background:#00ffea;color:#001;font-weight:700;cursor:pointer}
+  .small-back:hover{background:#ff00ff;color:#fff}
+
+  /* CONTACT */
+  .contact-box{padding:22px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));border:1px solid rgba(255,255,255,0.03)}
+  .contact-form input,.contact-form textarea{width:100%;padding:12px;border-radius:8px;border:none;background:#0f1316;color:#e7fbff;margin-bottom:10px}
+  .contact-form button{padding:12px 16px;border-radius:10px;border:none;background:#00ffea;color:#001;font-weight:800;cursor:pointer}
+
+  /* small helpers */
+  .muted{color:#9fb0b5;font-size:0.95rem}
+  .center{display:flex;align-items:center;justify-content:center}
+  @media (max-width:720px){ .container{padding:90px 18px} .team-member{width:48%} .member-card{padding:12px} }
+</style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav" role="navigation" aria-label="Main">
+    <a href="#home">Home</a>
+    <a href="#services">Services</a>
+    <a href="#portfolio">Portfolio</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <div class="container">
+
+    <!-- HERO / TEAM -->
+    <section id="home" class="hero">
+      <div class="title">
+        <div class="brand">CodeAvadeo</div>
+        <div class="muted">Next-gen creative & technical agency</div>
+      </div>
+
+      <p class="lead">UI/UX, Game Dev, VFX & 3D modelling, Digital Marketing, Photo/Video editing, Videography & Photography, Networking, and Accounting — we craft polished solutions end-to-end.</p>
+
+      <div class="team" id="team">
+        <!-- Thanveer -->
+        <div class="team-member" data-member="Thanveer" title="Click to open bio">
+          <img class="avatar" src="https://avatars.dicebear.com/api/bottts/thanveer.svg" alt="Thanveer avatar">
+          <div class="member-name">Thanveer</div>
+          <div class="member-role">VFX & 3D Artist</div>
+          <div class="expand-content">
+            <p>Thanveer crafts cinematic VFX and realistic 3D assets for film and games. Skilled in simulations, shading and lighting.</p>
+            <button class="close-btn">Close</button>
+          </div>
+        </div>
+
+        <!-- Muheenudheen Hasan KK -->
+        <div class="team-member" data-member="Muheenudheen" title="Click to open bio">
+          <img class="avatar" src="https://avatars.dicebear.com/api/bottts/muheenudheen.svg" alt="Muheenudheen">
+          <div class="member-name">Muheenudheen Hasan KK</div>
+          <div class="member-role">UI/UX Designer</div>
+          <div class="expand-content">
+            <p>Muheenudheen designs intuitive and futuristic interfaces — from research and wireframes to interactive prototypes.</p>
+            <button class="close-btn">Close</button>
+          </div>
+        </div>
+
+        <!-- Sinan -->
+        <div class="team-member" data-member="Sinan" title="Click to open bio">
+          <img class="avatar" src="https://avatars.dicebear.com/api/bottts/sinan.svg" alt="Sinan">
+          <div class="member-name">Sinan</div>
+          <div class="member-role">Game Developer</div>
+          <div class="expand-content">
+            <p>Sinan builds gameplay systems, multiplayer logic and polished game mechanics across mobile and desktop engines.</p>
+            <button class="close-btn">Close</button>
+          </div>
+        </div>
+
+        <!-- Dilshad -->
+        <div class="team-member" data-member="Dilshad" title="Click to open bio">
+          <img class="avatar" src="https://avatars.dicebear.com/api/bottts/dilshad.svg" alt="Dilshad">
+          <div class="member-name">Dilshad</div>
+          <div class="member-role">Network Specialist</div>
+          <div class="expand-content">
+            <p>Dilshad ensures secure and scalable network infrastructure — architecture, deployment and troubleshooting.</p>
+            <button class="close-btn">Close</button>
+          </div>
+        </div>
+
+        <!-- Asad -->
+        <div class="team-member" data-member="Asad" title="Click to open bio">
+          <img class="avatar" src="https://avatars.dicebear.com/api/bottts/asad.svg" alt="Asad">
+          <div class="member-name">Asad</div>
+          <div class="member-role">Accountant</div>
+          <div class="expand-content">
+            <p>Asad maintains accurate financials, reporting, and bookkeeping — keeping client finances clean and compliant.</p>
+            <button class="close-btn">Close</button>
+          </div>
+        </div>
+
+        <!-- Abhinav -->
+        <div class="team-member" data-member="Abhinav" title="Click to open bio">
+          <img class="avatar" src="https://avatars.dicebear.com/api/bottts/abhinav.svg" alt="Abhinav">
+          <div class="member-name">Abhinav</div>
+          <div class="member-role">Digital Marketer & Editor</div>
+          <div class="expand-content">
+            <p>Abhinav runs growth campaigns and edits photo/video assets for high-converting marketing experiences.</p>
+            <button class="close-btn">Close</button>
+          </div>
+        </div>
+
+        <!-- Arjun -->
+        <div class="team-member" data-member="Arjun" title="Click to open bio">
+          <img class="avatar" src="https://avatars.dicebear.com/api/bottts/arjun.svg" alt="Arjun">
+          <div class="member-name">Arjun</div>
+          <div class="member-role">Graphic Designer</div>
+          <div class="expand-content">
+            <p>Arjun creates brand identities, posters and visual assets — strong composition and contemporary aesthetics.</p>
+            <button class="close-btn">Close</button>
+          </div>
+        </div>
+
+        <!-- Asil -->
+        <div class="team-member" data-member="Asil" title="Click to open bio">
+          <img class="avatar" src="https://avatars.dicebear.com/api/bottts/asil.svg" alt="Asil">
+          <div class="member-name">Asil</div>
+          <div class="member-role">Accountant</div>
+          <div class="expand-content">
+            <p>Asil supports financial operations, payroll and tax preparation with attention to detail and process improvements.</p>
+            <button class="close-btn">Close</button>
+          </div>
+        </div>
+
+        <!-- Sanid -->
+        <div class="team-member" data-member="Sanid" title="Click to open bio">
+          <img class="avatar" src="https://avatars.dicebear.com/api/bottts/sanid.svg" alt="Sanid">
+          <div class="member-name">Sanid</div>
+          <div class="member-role">Accountant</div>
+          <div class="expand-content">
+            <p>Sanid handles bookkeeping and client account reconciliations, ensuring accurate and timely records.</p>
+            <button class="close-btn">Close</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="services" class="services">
+      <h2>Our Services</h2>
+      <p class="muted">Click any service card to read a short description and features. Click Back to collapse.</p>
+
+      <div class="services-grid">
+        <div class="service-card" data-service="uiux">
+          <h3>UI/UX Design</h3>
+          <p>Interactive & intuitive designs for web and mobile.</p>
+          <div class="expand-content">
+            <p>We create user-first interfaces with modern visual systems, wireframes, prototypes and usability testing.</p>
+            <ul style="color:#d9eef6;margin-left:18px">
+              <li>Wireframes & Prototypes</li>
+              <li>Design Systems & Micro-interactions</li>
+              <li>User research & testing</li>
+            </ul>
+            <button class="close-btn">Back</button>
+          </div>
+        </div>
+
+        <div class="service-card" data-service="game">
+          <h3>Game Development</h3>
+          <p>From prototypes to full game releases.</p>
+          <div class="expand-content">
+            <p>We build mechanics, visuals and multiplayer systems using Unity / Unreal and custom tools.</p>
+            <ul style="color:#d9eef6;margin-left:18px">
+              <li>Gameplay & Systems</li>
+              <li>3D environments & shaders</li>
+              <li>Multiplatform deployment</li>
+            </ul>
+            <button class="close-btn">Back</button>
+          </div>
+        </div>
+
+        <div class="service-card" data-service="vfx">
+          <h3>VFX & 3D Modelling</h3>
+          <p>Realistic VFX, assets & animation.</p>
+          <div class="expand-content">
+            <p>High-quality 3D modelling, lookdev, simulations, and rendering for film, advertising and games.</p>
+            <ul style="color:#d9eef6;margin-left:18px">
+              <li>Asset modelling & texturing</li>
+              <li>Simulations & compositing</li>
+              <li>Render pipelines</li>
+            </ul>
+            <button class="close-btn">Back</button>
+          </div>
+        </div>
+
+        <div class="service-card" data-service="marketing">
+          <h3>Digital Marketing</h3>
+          <p>Performance-driven campaigns.</p>
+          <div class="expand-content">
+            <p>End-to-end marketing: strategy, execution and analytics to grow traffic and conversions.</p>
+            <ul style="color:#d9eef6;margin-left:18px">
+              <li>Paid media & ads</li>
+              <li>Content & social strategy</li>
+              <li>Analytics & CRO</li>
+            </ul>
+            <button class="close-btn">Back</button>
+          </div>
+        </div>
+
+        <div class="service-card" data-service="editing">
+          <h3>Photo & Video Editing</h3>
+          <p>Professional media polish.</p>
+          <div class="expand-content">
+            <p>Color grading, montage editing, retouching and motion graphics for promo and ad content.</p>
+            <ul style="color:#d9eef6;margin-left:18px">
+              <li>Color grading</li>
+              <li>Advanced compositing</li>
+              <li>Motion graphics</li>
+            </ul>
+            <button class="close-btn">Back</button>
+          </div>
+        </div>
+
+        <div class="service-card" data-service="photo">
+          <h3>Videography & Photography</h3>
+          <p>Capture stories with cinematic quality.</p>
+          <div class="expand-content">
+            <p>Studio and on-location shoots, equipment handling and post-production for campaigns and events.</p>
+            <ul style="color:#d9eef6;margin-left:18px">
+              <li>Commercial shoots</li>
+              <li>Event coverage</li>
+              <li>Post-production</li>
+            </ul>
+            <button class="close-btn">Back</button>
+          </div>
+        </div>
+
+        <div class="service-card" data-service="network">
+          <h3>Networking</h3>
+          <p>Secure & scalable networks.</p>
+          <div class="expand-content">
+            <p>Design and maintain secure network architectures for business continuity and performance.</p>
+            <ul style="color:#d9eef6;margin-left:18px">
+              <li>LAN/WAN architecture</li>
+              <li>Security & monitoring</li>
+              <li>Cloud networking</li>
+            </ul>
+            <button class="close-btn">Back</button>
+          </div>
+        </div>
+
+        <div class="service-card" data-service="accounting">
+          <h3>Accounting Services</h3>
+          <p>Accurate bookkeeping & reports.</p>
+          <div class="expand-content">
+            <p>We offer financial reporting, tax prep and bookkeeping to keep businesses healthy and compliant.</p>
+            <ul style="color:#d9eef6;margin-left:18px">
+              <li>Bookkeeping</li>
+              <li>Financial reports</li>
+              <li>Payroll & tax prep</li>
+            </ul>
+            <button class="close-btn">Back</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PORTFOLIO -->
+    <section id="portfolio" class="portfolio">
+      <h2>Portfolio</h2>
+      <p class="muted">A quick access point to view every team member's works. Click Portfolios to begin.</p>
+
+      <!-- Level 1: Single Portfolios Card -->
+      <div class="portfolio-main-card center" id="portfolioMainCard" role="button" aria-pressed="false" tabindex="0">
+        <h3 style="font-size:22px">Portfolios</h3>
+        <p class="muted">Click to view all members and their projects.</p>
+      </div>
+
+      <!-- Level 2: Members grid (hidden initially) -->
+      <div class="portfolio-expanded-members" id="membersGridWrapper">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <h3 style="color:#00ffea;margin:0">Team Portfolios</h3>
+          <button class="small-back" id="backToMain">Back to Portfolios card</button>
+        </div>
+
+        <div class="members-grid" id="membersGrid">
+          <!-- 9 member cards -->
+          <!-- Thanveer -->
+          <div class="member-card" data-member="Thanveer">
+            <img class="avatar-sm" src="https://avatars.dicebear.com/api/bottts/thanveer.svg" alt="">
+            <h4>Thanveer</h4><p>VFX & 3D Artist</p>
+          </div>
+          <!-- Muheenudheen -->
+          <div class="member-card" data-member="Muheenudheen">
+            <img class="avatar-sm" src="https://avatars.dicebear.com/api/bottts/muheenudheen.svg" alt="">
+            <h4>Muheenudheen Hasan KK</h4><p>UI/UX Designer</p>
+          </div>
+          <!-- Sinan -->
+          <div class="member-card" data-member="Sinan">
+            <img class="avatar-sm" src="https://avatars.dicebear.com/api/bottts/sinan.svg" alt="">
+            <h4>Sinan</h4><p>Game Developer</p>
+          </div>
+          <!-- Dilshad -->
+          <div class="member-card" data-member="Dilshad">
+            <img class="avatar-sm" src="https://avatars.dicebear.com/api/bottts/dilshad.svg" alt="">
+            <h4>Dilshad</h4><p>Network Specialist</p>
+          </div>
+          <!-- Asad -->
+          <div class="member-card" data-member="Asad">
+            <img class="avatar-sm" src="https://avatars.dicebear.com/api/bottts/asad.svg" alt="">
+            <h4>Asad</h4><p>Accountant</p>
+          </div>
+          <!-- Abhinav -->
+          <div class="member-card" data-member="Abhinav">
+            <img class="avatar-sm" src="https://avatars.dicebear.com/api/bottts/abhinav.svg" alt="">
+            <h4>Abhinav</h4><p>Digital Marketer & Editor</p>
+          </div>
+          <!-- Arjun -->
+          <div class="member-card" data-member="Arjun">
+            <img class="avatar-sm" src="https://avatars.dicebear.com/api/bottts/arjun.svg" alt="">
+            <h4>Arjun</h4><p>Graphic Designer</p>
+          </div>
+          <!-- Asil -->
+          <div class="member-card" data-member="Asil">
+            <img class="avatar-sm" src="https://avatars.dicebear.com/api/bottts/asil.svg" alt="">
+            <h4>Asil</h4><p>Accountant</p>
+          </div>
+          <!-- Sanid -->
+          <div class="member-card" data-member="Sanid">
+            <img class="avatar-sm" src="https://avatars.dicebear.com/api/bottts/sanid.svg" alt="">
+            <h4>Sanid</h4><p>Accountant</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level 3: Member portfolio detail area (hidden initially) -->
+      <div class="member-portfolio-view" id="memberPortfolioView">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <h3 id="memberPortfolioTitle" style="color:#00ffea;margin:0">Member</h3>
+          <div>
+            <button class="small-back" id="backToMembers">Back to members</button>
+          </div>
+        </div>
+
+        <div id="memberProjectsContainer" class="project-grid" style="margin-top:12px">
+          <!-- project images injected here by JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+      <h2>Contact</h2>
+      <div class="contact-box">
+        <p class="muted">Tell us about your project — we'll handle the rest.</p>
+        <form class="contact-form">
+          <input name="name" placeholder="Your name" required>
+          <input name="email" type="email" placeholder="Email" required>
+          <textarea name="message" rows="5" placeholder="Project details" required></textarea>
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <footer style="text-align:center;margin-top:30px;color:#98b6bb;font-size:0.9rem">
+      &copy; 2025 CodeAvadeo — All rights reserved.
+    </footer>
+  </div>
+
+<script>
+/* Smooth nav */
+document.querySelectorAll('.nav a').forEach(a=>{
+  a.addEventListener('click', e=>{
+    e.preventDefault();
+    const id = a.getAttribute('href').slice(1);
+    const el = document.getElementById(id);
+    if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
+
+/* TEAM expand/collapse (single open at a time) */
+function setupExpandable(selector){
+  const cards = document.querySelectorAll(selector);
+  cards.forEach(card=>{
+    card.addEventListener('click', (e)=>{
+      // do not treat clicks on close/back buttons as open toggles
+      if(e.target.classList.contains('close-btn') || e.target.classList.contains('small-back')) return;
+      // collapse others
+      document.querySelectorAll(selector).forEach(c=>c.classList.remove('active'));
+      // open clicked
+      card.classList.add('active');
+    });
+    const close = card.querySelector('.close-btn');
+    if(close){
+      close.addEventListener('click', (evt)=>{
+        evt.stopPropagation();
+        card.classList.remove('active');
+      });
+    }
+  });
+}
+setupExpandable('.team-member');
+setupExpandable('.service-card');
+
+/* PORTFOLIO 3-level logic */
+const portfolioMainCard = document.getElementById('portfolioMainCard');
+const membersGridWrapper = document.getElementById('membersGridWrapper');
+const backToMain = document.getElementById('backToMain');
+const membersGrid = document.getElementById('membersGrid');
+const memberPortfolioView = document.getElementById('memberPortfolioView');
+const backToMembers = document.getElementById('backToMembers');
+const memberPortfolioTitle = document.getElementById('memberPortfolioTitle');
+const memberProjectsContainer = document.getElementById('memberProjectsContainer');
+
+// sample project lists (2-3 each)
+const sampleProjects = {
+  'Thanveer': ['https://via.placeholder.com/600x400?text=Thanveer+1','https://via.placeholder.com/600x400?text=Thanveer+2'],
+  'Muheenudheen': ['https://via.placeholder.com/600x400?text=Muheenudheen+1','https://via.placeholder.com/600x400?text=Muheenudheen+2'],
+  'Sinan': ['https://via.placeholder.com/600x400?text=Sinan+1','https://via.placeholder.com/600x400?text=Sinan+2'],
+  'Dilshad': ['https://via.placeholder.com/600x400?text=Dilshad+1','https://via.placeholder.com/600x400?text=Dilshad+2'],
+  'Asad': ['https://via.placeholder.com/600x400?text=Asad+1','https://via.placeholder.com/600x400?text=Asad+2'],
+  'Abhinav': ['https://via.placeholder.com/600x400?text=Abhinav+1','https://via.placeholder.com/600x400?text=Abhinav+2'],
+  'Arjun': ['https://via.placeholder.com/600x400?text=Arjun+1','https://via.placeholder.com/600x400?text=Arjun+2'],
+  'Asil': ['https://via.placeholder.com/600x400?text=Asil+1','https://via.placeholder.com/600x400?text=Asil+2'],
+  'Sanid': ['https://via.placeholder.com/600x400?text=Sanid+1','https://via.placeholder.com/600x400?text=Sanid+2']
+};
+
+// Level 1 -> Level 2
+portfolioMainCard.addEventListener('click', ()=>{
+  portfolioMainCard.style.display = 'none';
+  membersGridWrapper.style.display = 'block';
+  membersGridWrapper.scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+// Back to Level 1
+backToMain.addEventListener('click', ()=>{
+  membersGridWrapper.style.display = 'none';
+  portfolioMainCard.style.display = 'block';
+  portfolioMainCard.scrollIntoView({behavior:'smooth', block:'center'});
+});
+
+// clicking a member card -> show member portfolio (Level 3)
+membersGrid.querySelectorAll('.member-card').forEach(card=>{
+  card.addEventListener('click', ()=>{
+    const m = card.dataset.member;
+    showMemberPortfolio(m);
+  });
+});
+
+function clearMemberProjects(){
+  memberProjectsContainer.innerHTML = '';
+}
+function showMemberPortfolio(member){
+  // hide members grid, show portfolio view
+  membersGridWrapper.style.display = 'none';
+  memberPortfolioView.classList.add('active');
+  memberPortfolioView.scrollIntoView({behavior:'smooth', block:'start'});
+  // title
+  // map internal key names to pretty display names (we used slightly different keys)
+  const displayName = ({
+    'Thanveer':'Thanveer',
+    'Muheenudheen':'Muheenudheen Hasan KK',
+    'Sinan':'Sinan',
+    'Dilshad':'Dilshad',
+    'Asad':'Asad',
+    'Abhinav':'Abhinav',
+    'Arjun':'Arjun',
+    'Asil':'Asil',
+    'Sanid':'Sanid'
+  })[member] || member;
+  memberPortfolioTitle.textContent = `${displayName} — Projects`;
+  // inject sample images
+  clearMemberProjects();
+  const projects = sampleProjects[member] || [];
+  projects.forEach((src, i)=>{
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = `${displayName} project ${i+1}`;
+    memberProjectsContainer.appendChild(img);
+  });
+  // add a small gap if few projects
+  if(projects.length===0){
+    memberProjectsContainer.textContent = 'No projects yet.';
+  }
+}
+
+// Back from member portfolio -> members grid
+backToMembers.addEventListener('click', ()=>{
+  memberPortfolioView.classList.remove('active');
+  membersGridWrapper.style.display = 'block';
+  membersGridWrapper.scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+/* Accessibility: keyboard support (Enter on portfolio main card) */
+portfolioMainCard.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter' || e.key === ' ') portfolioMainCard.click();
+});
+
+/* Prevent team / services expand interfering with portfolio clicks:
+   team-member click only expands team bio: portfolio member toggle uses member-card inside portfolio area
+   so no conflicts expected. */
+
+/* Contact form: sample submit handler (no network) */
+document.querySelector('.contact-form').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  alert('Thanks! Your message has been noted (this is a demo).');
+  e.target.reset();
+});
+</script>
+</body>
+</html>
